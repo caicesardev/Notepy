@@ -13,11 +13,15 @@ python -m PyInstaller `
     --onefile `
     --windowed `
     --name $executableName `
-    --icon (Join-Path $projectRoot "res\images\notes.ico") `
+    --icon (Join-Path $projectRoot "res\logo\notepy.ico") `
     --paths $appDirectory `
     --distpath $distDirectory `
     --workpath $buildDirectory `
     --specpath $buildDirectory `
     (Join-Path $appDirectory "main.py")
+
+if ($LASTEXITCODE -ne 0) {
+    throw "PyInstaller failed with exit code $LASTEXITCODE"
+}
 
 Write-Host "Build ready: $(Join-Path $distDirectory "$executableName.exe")"

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Notepy">
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#FFD84D"/>
+  <path d="M7 1H25A6 6 0 0 1 31 7V9H1V7A6 6 0 0 1 7 1Z" fill="#2A48C6"/>
+  <path d="M10 26V14.500L22 26V14.500" fill="none" stroke="#1B2A78" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

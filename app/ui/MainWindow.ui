@@ -6,22 +6,18 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>960</width>
+    <height>640</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>320</width>
-    <height>200</height>
+    <width>420</width>
+    <height>280</height>
    </size>
   </property>
   <property name="windowTitle">
-   <string>Notepy</string>
-  </property>
-  <property name="windowIcon">
-   <iconset resource="../images.qrc">
-    <normaloff>:/icons/notes.png</normaloff>:/icons/notes.png</iconset>
+   <string notr="true">Notepy</string>
   </property>
   <widget class="QWidget" name="central_widget">
    <layout class="QVBoxLayout" name="central_layout">
@@ -41,13 +37,11 @@
      <number>0</number>
     </property>
     <item>
-     <widget class="TextEditor" name="editor">
-      <property name="frameShape">
-       <enum>QFrame::Shape::NoFrame</enum>
-      </property>
-      <property name="tabChangesFocus">
-       <bool>false</bool>
-      </property>
+     <widget class="DocumentTabs" name="tabs">
+     </widget>
+    </item>
+    <item>
+     <widget class="FindBar" name="find_bar">
      </widget>
     </item>
    </layout>
@@ -55,30 +49,35 @@
   <widget class="QMenuBar" name="menu_bar">
    <widget class="QMenu" name="file_menu">
     <property name="title">
-     <string>&amp;Archivo</string>
+     <string>&amp;File</string>
     </property>
     <widget class="QMenu" name="recent_files_menu">
      <property name="title">
-      <string>Archivos &amp;recientes</string>
+      <string>&amp;Recent files</string>
      </property>
     </widget>
-    <addaction name="action_new"/>
+    <addaction name="action_new_tab"/>
     <addaction name="action_new_window"/>
     <addaction name="action_open"/>
     <addaction name="recent_files_menu"/>
+    <addaction name="action_reopen_tab"/>
+    <addaction name="separator"/>
     <addaction name="action_save"/>
     <addaction name="action_save_as"/>
+    <addaction name="action_save_all"/>
     <addaction name="separator"/>
+    <addaction name="action_export_pdf"/>
     <addaction name="action_page_setup"/>
     <addaction name="action_print"/>
     <addaction name="separator"/>
     <addaction name="action_settings"/>
     <addaction name="separator"/>
+    <addaction name="action_close_tab"/>
     <addaction name="action_exit"/>
    </widget>
    <widget class="QMenu" name="edit_menu">
     <property name="title">
-     <string>&amp;Editar</string>
+     <string>&amp;Edit</string>
     </property>
     <addaction name="action_undo"/>
     <addaction name="action_redo"/>
@@ -96,12 +95,27 @@
     <addaction name="separator"/>
     <addaction name="action_select_all"/>
     <addaction name="action_insert_date_time"/>
+   </widget>
+   <widget class="QMenu" name="text_menu">
+    <property name="title">
+     <string>&amp;Text</string>
+    </property>
+    <addaction name="action_uppercase"/>
+    <addaction name="action_lowercase"/>
+    <addaction name="action_title_case"/>
     <addaction name="separator"/>
-    <addaction name="action_font"/>
+    <addaction name="action_duplicate_line"/>
+    <addaction name="action_move_line_up"/>
+    <addaction name="action_move_line_down"/>
+    <addaction name="action_delete_line"/>
+    <addaction name="separator"/>
+    <addaction name="action_sort_lines"/>
+    <addaction name="action_remove_duplicates"/>
+    <addaction name="action_trim_spaces"/>
    </widget>
    <widget class="QMenu" name="view_menu">
     <property name="title">
-     <string>&amp;Ver</string>
+     <string>&amp;View</string>
     </property>
     <widget class="QMenu" name="zoom_menu">
      <property name="title">
@@ -111,272 +125,403 @@
      <addaction name="action_zoom_out"/>
      <addaction name="action_reset_zoom"/>
     </widget>
+    <addaction name="action_markdown_preview"/>
+    <addaction name="separator"/>
     <addaction name="zoom_menu"/>
-    <addaction name="action_status_bar"/>
     <addaction name="action_word_wrap"/>
+    <addaction name="action_line_numbers"/>
+    <addaction name="action_status_bar"/>
+    <addaction name="separator"/>
+    <addaction name="action_full_screen"/>
    </widget>
    <widget class="QMenu" name="help_menu">
     <property name="title">
-     <string>A&amp;yuda</string>
+     <string>&amp;Help</string>
     </property>
     <addaction name="action_about"/>
     <addaction name="action_about_qt"/>
    </widget>
    <addaction name="file_menu"/>
    <addaction name="edit_menu"/>
+   <addaction name="text_menu"/>
    <addaction name="view_menu"/>
    <addaction name="help_menu"/>
   </widget>
   <widget class="DocumentStatusBar" name="status_bar"/>
-  <action name="action_new">
+  <action name="action_new_tab">
    <property name="text">
-    <string>&amp;Nuevo</string>
+    <string>&amp;New tab</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+N</string>
+    <string notr="true">Ctrl+N</string>
    </property>
   </action>
   <action name="action_new_window">
    <property name="text">
-    <string>Nueva &amp;ventana</string>
+    <string>New &amp;window</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+Shift+N</string>
+    <string notr="true">Ctrl+Shift+N</string>
    </property>
   </action>
   <action name="action_open">
    <property name="text">
-    <string>&amp;Abrir...</string>
+    <string>&amp;Open...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+O</string>
+    <string notr="true">Ctrl+O</string>
+   </property>
+  </action>
+  <action name="action_reopen_tab">
+   <property name="text">
+    <string>Reopen closed &amp;tab</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+Shift+T</string>
    </property>
   </action>
   <action name="action_save">
    <property name="text">
-    <string>&amp;Guardar</string>
+    <string>&amp;Save</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+S</string>
+    <string notr="true">Ctrl+S</string>
    </property>
   </action>
   <action name="action_save_as">
    <property name="text">
-    <string>Guardar &amp;como...</string>
+    <string>Save &amp;as...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+Shift+S</string>
+    <string notr="true">Ctrl+Shift+S</string>
+   </property>
+  </action>
+  <action name="action_save_all">
+   <property name="text">
+    <string>Save a&amp;ll</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+Alt+S</string>
+   </property>
+  </action>
+  <action name="action_export_pdf">
+   <property name="text">
+    <string>&amp;Export to PDF...</string>
    </property>
   </action>
   <action name="action_page_setup">
    <property name="text">
-    <string>Configurar &amp;página...</string>
+    <string>Page set&amp;up...</string>
    </property>
   </action>
   <action name="action_print">
    <property name="text">
-    <string>&amp;Imprimir...</string>
+    <string>&amp;Print...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+P</string>
+    <string notr="true">Ctrl+P</string>
    </property>
   </action>
   <action name="action_settings">
    <property name="text">
-    <string>Con&amp;figuración...</string>
+    <string>Sett&amp;ings...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+,</string>
+    <string notr="true">Ctrl+,</string>
+   </property>
+  </action>
+  <action name="action_close_tab">
+   <property name="text">
+    <string>&amp;Close tab</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+W</string>
    </property>
   </action>
   <action name="action_exit">
    <property name="text">
-    <string>&amp;Salir</string>
+    <string>E&amp;xit</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+W</string>
+    <string notr="true">Ctrl+Q</string>
    </property>
   </action>
   <action name="action_undo">
    <property name="text">
-    <string>&amp;Deshacer</string>
+    <string>&amp;Undo</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+Z</string>
+    <string notr="true">Ctrl+Z</string>
    </property>
   </action>
   <action name="action_redo">
    <property name="text">
-    <string>&amp;Rehacer</string>
+    <string>&amp;Redo</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+Y</string>
+    <string notr="true">Ctrl+Y</string>
    </property>
   </action>
   <action name="action_cut">
    <property name="text">
-    <string>Cor&amp;tar</string>
+    <string>Cu&amp;t</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+X</string>
+    <string notr="true">Ctrl+X</string>
    </property>
   </action>
   <action name="action_copy">
    <property name="text">
-    <string>&amp;Copiar</string>
+    <string>&amp;Copy</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+C</string>
+    <string notr="true">Ctrl+C</string>
    </property>
   </action>
   <action name="action_paste">
    <property name="text">
-    <string>&amp;Pegar</string>
+    <string>&amp;Paste</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+V</string>
+    <string notr="true">Ctrl+V</string>
    </property>
   </action>
   <action name="action_delete">
    <property name="text">
-    <string>&amp;Eliminar</string>
+    <string>&amp;Delete</string>
    </property>
    <property name="shortcut">
-    <string>Del</string>
+    <string notr="true">Del</string>
    </property>
   </action>
   <action name="action_find">
    <property name="text">
-    <string>&amp;Buscar...</string>
+    <string>&amp;Find...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+F</string>
+    <string notr="true">Ctrl+F</string>
    </property>
   </action>
   <action name="action_find_next">
    <property name="text">
-    <string>Buscar &amp;siguiente</string>
+    <string>Find &amp;next</string>
    </property>
    <property name="shortcut">
-    <string>F3</string>
+    <string notr="true">F3</string>
    </property>
   </action>
   <action name="action_find_previous">
    <property name="text">
-    <string>Buscar &amp;anterior</string>
+    <string>Find pre&amp;vious</string>
    </property>
    <property name="shortcut">
-    <string>Shift+F3</string>
+    <string notr="true">Shift+F3</string>
    </property>
   </action>
   <action name="action_replace">
    <property name="text">
-    <string>Reem&amp;plazar...</string>
+    <string>R&amp;eplace...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+H</string>
+    <string notr="true">Ctrl+H</string>
    </property>
   </action>
   <action name="action_go_to_line">
    <property name="text">
-    <string>&amp;Ir a...</string>
+    <string>&amp;Go to line...</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+G</string>
+    <string notr="true">Ctrl+G</string>
    </property>
   </action>
   <action name="action_select_all">
    <property name="text">
-    <string>Seleccionar &amp;todo</string>
+    <string>Select &amp;all</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+A</string>
+    <string notr="true">Ctrl+A</string>
    </property>
   </action>
   <action name="action_insert_date_time">
    <property name="text">
-    <string>&amp;Hora y fecha</string>
+    <string>Insert ti&amp;me and date</string>
    </property>
    <property name="shortcut">
-    <string>F5</string>
+    <string notr="true">F5</string>
    </property>
   </action>
-  <action name="action_font">
+  <action name="action_uppercase">
    <property name="text">
-    <string>&amp;Fuente...</string>
+    <string>&amp;UPPERCASE</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+Shift+U</string>
    </property>
   </action>
-  <action name="action_status_bar">
+  <action name="action_lowercase">
+   <property name="text">
+    <string>&amp;lowercase</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+Shift+L</string>
+   </property>
+  </action>
+  <action name="action_title_case">
+   <property name="text">
+    <string>&amp;Title Case</string>
+   </property>
+  </action>
+  <action name="action_duplicate_line">
+   <property name="text">
+    <string>&amp;Duplicate line</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+D</string>
+   </property>
+  </action>
+  <action name="action_move_line_up">
+   <property name="text">
+    <string>Move line u&amp;p</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Alt+Up</string>
+   </property>
+  </action>
+  <action name="action_move_line_down">
+   <property name="text">
+    <string>Move line dow&amp;n</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Alt+Down</string>
+   </property>
+  </action>
+  <action name="action_delete_line">
+   <property name="text">
+    <string>D&amp;elete line</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+Shift+K</string>
+   </property>
+  </action>
+  <action name="action_sort_lines">
+   <property name="text">
+    <string>&amp;Sort lines</string>
+   </property>
+  </action>
+  <action name="action_remove_duplicates">
+   <property name="text">
+    <string>&amp;Remove duplicate lines</string>
+   </property>
+  </action>
+  <action name="action_trim_spaces">
+   <property name="text">
+    <string>Remove trailing spa&amp;ces</string>
+   </property>
+  </action>
+  <action name="action_markdown_preview">
    <property name="checkable">
     <bool>true</bool>
    </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
    <property name="text">
-    <string>&amp;Barra de estado</string>
+    <string>&amp;Markdown preview</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Ctrl+M</string>
    </property>
   </action>
   <action name="action_word_wrap">
    <property name="checkable">
     <bool>true</bool>
    </property>
-   <property name="checked">
+   <property name="text">
+    <string>&amp;Word wrap</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">Alt+Z</string>
+   </property>
+  </action>
+  <action name="action_line_numbers">
+   <property name="checkable">
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>&amp;Ajuste de línea</string>
+    <string>&amp;Line numbers</string>
+   </property>
+  </action>
+  <action name="action_status_bar">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Status bar</string>
+   </property>
+  </action>
+  <action name="action_full_screen">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Full screen</string>
+   </property>
+   <property name="shortcut">
+    <string notr="true">F11</string>
    </property>
   </action>
   <action name="action_about">
    <property name="text">
-    <string>&amp;Acerca de Notepy</string>
+    <string>&amp;About Notepy</string>
    </property>
   </action>
   <action name="action_about_qt">
    <property name="text">
-    <string>Acerca de &amp;Qt</string>
+    <string>About &amp;Qt</string>
    </property>
   </action>
   <action name="action_zoom_in">
    <property name="text">
-    <string>&amp;Acercar</string>
+    <string>Zoom &amp;in</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl++</string>
+    <string notr="true">Ctrl++</string>
    </property>
   </action>
   <action name="action_zoom_out">
    <property name="text">
-    <string>A&amp;lejar</string>
+    <string>Zoom &amp;out</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+-</string>
+    <string notr="true">Ctrl+-</string>
    </property>
   </action>
   <action name="action_reset_zoom">
    <property name="text">
-    <string>&amp;Restaurar zoom predeterminado</string>
+    <string>&amp;Restore default zoom</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+0</string>
+    <string notr="true">Ctrl+0</string>
    </property>
   </action>
  </widget>
  <customwidgets>
   <customwidget>
-   <class>TextEditor</class>
-   <extends>QPlainTextEdit</extends>
-   <header>src/widgets/text_editor.h</header>
+   <class>DocumentTabs</class>
+   <extends>QWidget</extends>
+   <header>src/widgets/document_tabs.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>FindBar</class>
+   <extends>QFrame</extends>
+   <header>src/widgets/find_bar.h</header>
+   <container>1</container>
   </customwidget>
   <customwidget>
    <class>DocumentStatusBar</class>
    <extends>QStatusBar</extends>
    <header>src/widgets/document_status_bar.h</header>
+   <container>1</container>
   </customwidget>
  </customwidgets>
- <resources>
-  <include location="../images.qrc"/>
- </resources>
+ <resources/>
  <connections/>
 </ui>

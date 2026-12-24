@@ -127,3 +127,6 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Notepy compiled translations (embedded in resources_rc.py)
+*.qm

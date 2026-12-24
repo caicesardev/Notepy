@@ -1,5 +1,0 @@
-<RCC>
-  <qresource prefix="/icons">
-    <file alias="notes.png">../res/images/notes.png</file>
-  </qresource>
-</RCC>

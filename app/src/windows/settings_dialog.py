@@ -1,6 +1,7 @@
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QDialog, QWidget
 
+from src.models.language import Language
 from src.models.theme import Theme
 from src.settings.preferences import Preferences
 from ui.SettingsDialog_ui import Ui_SettingsDialog
@@ -13,21 +14,36 @@ class SettingsDialog(QDialog, Ui_SettingsDialog):
         super().__init__(parent)
         self.setupUi(self)
         self._preferences = preferences
-        self._theme_radios = {
-            Theme.LIGHT: self.light_theme_radio,
-            Theme.DARK: self.dark_theme_radio,
-            Theme.SYSTEM: self.system_theme_radio,
-        }
+        self._populate_languages()
+        self._populate_themes()
         self._load_preferences()
         self._connect_signals()
 
     def accept(self) -> None:
-        self._preferences.theme = self._selected_theme()
+        self._preferences.language = Language.from_code(self.language_combo.currentData())
+        self._preferences.theme = Theme.from_key(self.theme_combo.currentData())
+        self._preferences.restore_session = self.restore_session_check.isChecked()
         self._preferences.font = self._selected_font()
+        self._preferences.tab_width = self.tab_width_spin.value()
         super().accept()
 
+    def _populate_languages(self) -> None:
+        self.language_combo.addItem(self.tr("System language"), "")
+        for language in Language:
+            self.language_combo.addItem(language.native_name, language.code)
+
+    def _populate_themes(self) -> None:
+        self.theme_combo.addItem(self.tr("Use system setting"), Theme.SYSTEM.key)
+        self.theme_combo.addItem(self.tr("Light"), Theme.LIGHT.key)
+        self.theme_combo.addItem(self.tr("Dark"), Theme.DARK.key)
+        self.theme_combo.addItem(self.tr("Legal pad"), Theme.PAPER.key)
+
     def _load_preferences(self) -> None:
-        self._theme_radios[self._preferences.theme].setChecked(True)
+        language = self._preferences.language
+        self.language_combo.setCurrentIndex(self.language_combo.findData(language.code if language else ""))
+        self.theme_combo.setCurrentIndex(self.theme_combo.findData(self._preferences.theme.key))
+        self.restore_session_check.setChecked(self._preferences.restore_session)
+        self.tab_width_spin.setValue(self._preferences.tab_width)
         font = self._preferences.font
         self.family_combo.setCurrentFont(font)
         self._populate_styles(font.family(), QFontDatabase.styleString(font))
@@ -63,6 +79,3 @@ class SettingsDialog(QDialog, Ui_SettingsDialog):
     def _selected_font(self) -> QFont:
         family = self.family_combo.currentFont().family()
         return QFontDatabase.font(family, self.style_combo.currentText(), self.size_spin.value())
-
-    def _selected_theme(self) -> Theme:
-        return next(theme for theme, radio in self._theme_radios.items() if radio.isChecked())
