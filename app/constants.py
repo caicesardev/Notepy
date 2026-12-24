@@ -1,4 +1,4 @@
 APP_NAME = "Notepy"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REPOSITORY_URL = "https://github.com/caicesardev/Notepy"
-UNTITLED_DOCUMENT_NAME = "Sin título"
+APP_ICON = ":/logo/notepy.ico"

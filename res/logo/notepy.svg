@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Notepy">
+  <path d="M116 32H396A84 84 0 0 1 480 116V392L392 480H116A84 84 0 0 1 32 396V116A84 84 0 0 1 116 32Z" fill="#FFD84D"/>
+  <path d="M32 222H480M32 292H480M32 362H480" stroke="#EDBE2B" stroke-width="8"/>
+  <path d="M46 432H392" stroke="#EDBE2B" stroke-width="8"/>
+  <path d="M128 136V480" stroke="#E5484D" stroke-width="12"/>
+  <path d="M116 32H396A84 84 0 0 1 480 116V140H32V116A84 84 0 0 1 116 32Z" fill="#2A48C6"/>
+  <path d="M392 480V424A32 32 0 0 1 424 392H480Z" fill="#D29C0C"/>
+  <path d="M208 392V222L358 392V222" fill="none" stroke="#1B2A78" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -6,7 +6,7 @@ from pathlib import Path
 from src.models.file_format import FileFormat
 from src.models.line_ending import LineEnding
 from src.models.text_encoding import TextEncoding
-from src.services.text_codec import decode_text, encode_text, read_text_file, write_text_file
+from src.services.text_codec import UnencodableTextError, decode_text, encode_text, read_text_file, write_text_file
 
 
 class DecodeTextTest(unittest.TestCase):
@@ -60,6 +60,15 @@ class EncodeTextTest(unittest.TestCase):
                     decoded = decode_text(encode_text(text, file_format))
                     self.assertEqual(decoded.text, text)
                     self.assertIs(decoded.file_format.line_ending, line_ending)
+
+    def test_keeps_undefined_ansi_bytes(self) -> None:
+        data = b"caf\xe9 \x81\x9d"
+        decoded = decode_text(data)
+        self.assertEqual(encode_text(decoded.text, decoded.file_format), data)
+
+    def test_refuses_to_lose_characters(self) -> None:
+        with self.assertRaises(UnencodableTextError):
+            encode_text("→", FileFormat(TextEncoding.ANSI))
 
     def test_writes_and_reads_files(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
