@@ -7,6 +7,7 @@ class Theme(Enum):
     SYSTEM = ("system", Qt.ColorScheme.Unknown)
     LIGHT = ("light", Qt.ColorScheme.Light)
     DARK = ("dark", Qt.ColorScheme.Dark)
+    PAPER = ("paper", Qt.ColorScheme.Light)
 
     def __init__(self, key: str, color_scheme: Qt.ColorScheme) -> None:
         self.key = key

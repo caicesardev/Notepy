@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.2.0] - 2026-12-24
+
+### Added
+- Interface in English, Spanish, Brazilian Portuguese, French, German, Italian, Japanese and Simplified Chinese. It follows the system language and can be changed without restarting.
+- Tabs that can be reordered, reopened after closing and restored on the next start.
+- Live Markdown preview, also used when printing and exporting.
+- Export to PDF.
+- *Text* menu: upper case, lower case, title case, duplicate, move, delete and sort lines, remove duplicate lines and trim trailing spaces.
+- Regular expressions, match count and highlighted matches in find and replace.
+- Line numbers, current line highlight, word count, tab width and full screen.
+- Encoding and line ending can be changed from the status bar.
+- Notice when another program changes the open file.
+- *Legal pad* theme.
+- Own logo, replacing the previous third-party icon.
+
+### Changed
+- Find and replace is now a bar inside the window instead of a dialog, and always wraps around.
+- Redesigned light and dark themes, menus, status bar and settings.
+- Files opened together or dropped on the window open in tabs instead of separate windows.
+- Ctrl+N opens a tab, Ctrl+W closes the current tab and Ctrl+Q exits.
+- Updated to PySide6-Essentials 6.12.1.
+
+### Fixed
+- Saving an ANSI file replaced the characters it could not store with "?". Notepy now offers to save it as UTF-8.
+- Bytes without a meaning in the ANSI code page were lost when saving.
+- Non-breaking spaces were turned into normal spaces when saving.
+- Status bar text was unreadable after switching to the dark theme.
+- Printing used the zoomed font size.
+
 ## [1.1.0] - 2026-10-31
 
 ### Added
@@ -41,5 +70,6 @@
 
 - First release.
 
+[1.2.0]: https://github.com/caicesardev/Notepy/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/caicesardev/Notepy/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/caicesardev/Notepy/releases/tag/v1.0.0

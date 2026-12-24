@@ -1,73 +1,25 @@
-import os
 import unittest
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
+from PySide6.QtCore import QUrl
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication
 
-from src.models.search_options import SearchOptions
-from src.services.text_search import TextSearch
+from src.services.text_transforms import sort_lines
 from src.services.zoom import MAX_ZOOM_PERCENT
+from src.widgets.markdown_preview import local_image_path
 from src.widgets.text_editor import TextEditor
+from qt_test_case import QtTestCase
 
-APPLICATION = QApplication.instance() or QApplication([])
 
-
-class EditorTestCase(unittest.TestCase):
+class TextEditorTest(QtTestCase):
     def setUp(self) -> None:
+        super().setUp()
         self.editor = TextEditor()
-        self.editor.setPlainText("Hola mundo\nhola Mundo\nholanda")
-        self.search = TextSearch(self.editor)
+        self.editor.setPlainText("one\ntwo\nthree")
 
+    def test_keeps_non_breaking_spaces(self) -> None:
+        self.editor.setPlainText("10\u00a0€\nfin")
+        self.assertEqual(self.editor.text_content, "10\u00a0€\nfin")
 
-class TextSearchTest(EditorTestCase):
-    def test_finds_case_insensitively_and_wraps_around(self) -> None:
-        options = SearchOptions("mundo")
-        self.assertTrue(self.search.find(options))
-        self.assertEqual(self.editor.cursor_line, 1)
-        self.assertTrue(self.search.find(options))
-        self.assertEqual(self.editor.cursor_line, 2)
-        self.assertTrue(self.search.find(options))
-        self.assertEqual(self.editor.cursor_line, 1)
-
-    def test_respects_wrap_around_option(self) -> None:
-        options = SearchOptions("holanda", wrap_around=False)
-        self.assertTrue(self.search.find(options))
-        self.assertFalse(self.search.find(options))
-
-    def test_finds_backward(self) -> None:
-        self.assertTrue(self.search.find(SearchOptions("hola"), backward=True))
-        self.assertEqual(self.editor.cursor_line, 3)
-
-    def test_respects_case_and_whole_words(self) -> None:
-        self.assertEqual(self.search.replace_all(SearchOptions("hola", case_sensitive=True), "x"), 2)
-        self.assertEqual(self.editor.toPlainText(), "Hola mundo\nx Mundo\nxnda")
-
-    def test_whole_words_skip_partial_matches(self) -> None:
-        self.assertEqual(self.search.replace_all(SearchOptions("hola", whole_words=True), "adiós"), 2)
-        self.assertEqual(self.editor.toPlainText(), "adiós mundo\nadiós Mundo\nholanda")
-
-    def test_replace_all_is_a_single_undo_step(self) -> None:
-        original = self.editor.toPlainText()
-        self.search.replace_all(SearchOptions("o"), "oo")
-        self.assertNotEqual(self.editor.toPlainText(), original)
-        self.editor.undo()
-        self.assertEqual(self.editor.toPlainText(), original)
-
-    def test_replace_changes_current_match_and_selects_next(self) -> None:
-        options = SearchOptions("mundo")
-        self.search.find(options)
-        self.assertTrue(self.search.replace(options, "planeta"))
-        self.assertEqual(self.editor.toPlainText().splitlines()[0], "Hola planeta")
-        self.assertEqual(self.editor.textCursor().selectedText(), "Mundo")
-
-    def test_empty_search_does_nothing(self) -> None:
-        self.assertFalse(self.search.find(SearchOptions("")))
-        self.assertEqual(self.search.replace_all(SearchOptions(""), "x"), 0)
-
-
-class TextEditorTest(EditorTestCase):
     def test_goes_to_line(self) -> None:
         self.editor.go_to_line(3)
         self.assertEqual((self.editor.cursor_line, self.editor.cursor_column), (3, 1))
@@ -76,9 +28,6 @@ class TextEditorTest(EditorTestCase):
         self.editor.go_to_line(2)
         self.editor.go_to_line(99)
         self.assertEqual(self.editor.cursor_line, 2)
-
-    def test_counts_characters(self) -> None:
-        self.assertEqual(self.editor.character_count, len(self.editor.toPlainText()))
 
     def test_zoom_scales_base_font(self) -> None:
         self.editor.set_base_font(QFont("Consolas", 10))
@@ -93,10 +42,74 @@ class TextEditorTest(EditorTestCase):
         self.editor.set_zoom(10_000)
         self.assertEqual(emitted, [MAX_ZOOM_PERCENT])
 
-    def test_delete_forward_removes_next_character(self) -> None:
+    def test_duplicates_line(self) -> None:
+        self.editor.go_to_line(2)
+        self.editor.duplicate_lines()
+        self.assertEqual(self.editor.text_content, "one\ntwo\ntwo\nthree")
+
+    def test_moves_lines_and_keeps_selection(self) -> None:
+        self.editor.go_to_line(3)
+        self.editor.move_lines_up()
+        self.assertEqual(self.editor.text_content, "one\nthree\ntwo")
+        self.assertEqual(self.editor.selected_text, "three")
+        self.editor.move_lines_down()
+        self.assertEqual(self.editor.text_content, "one\ntwo\nthree")
+        self.assertEqual(self.editor.selected_text, "three")
+
+    def test_does_not_move_lines_past_the_edges(self) -> None:
         self.editor.go_to_line(1)
-        self.editor.delete_forward()
-        self.assertTrue(self.editor.toPlainText().startswith("ola mundo"))
+        self.editor.move_lines_up()
+        self.editor.go_to_line(3)
+        self.editor.move_lines_down()
+        self.assertEqual(self.editor.text_content, "one\ntwo\nthree")
+
+    def test_deletes_first_last_and_only_line(self) -> None:
+        self.editor.go_to_line(3)
+        self.editor.delete_lines()
+        self.assertEqual(self.editor.text_content, "one\ntwo")
+        self.editor.go_to_line(1)
+        self.editor.delete_lines()
+        self.assertEqual(self.editor.text_content, "two")
+        self.editor.delete_lines()
+        self.assertEqual(self.editor.text_content, "")
+
+    def test_transforms_selection_with_emoji(self) -> None:
+        self.editor.setPlainText("😀 abc")
+        self.editor.selectAll()
+        self.editor.transform_selection(str.upper)
+        self.assertEqual(self.editor.text_content, "😀 ABC")
+        self.assertEqual(self.editor.selected_text, "😀 ABC")
+
+    def test_transforms_word_under_cursor(self) -> None:
+        self.editor.transform_selection(str.upper)
+        self.assertEqual(self.editor.text_content, "ONE\ntwo\nthree")
+
+    def test_sorts_whole_document_in_one_undo_step(self) -> None:
+        self.editor.transform_lines(sort_lines)
+        self.assertEqual(self.editor.text_content, "one\nthree\ntwo")
+        self.editor.undo()
+        self.assertEqual(self.editor.text_content, "one\ntwo\nthree")
+
+    def test_sorts_only_selected_lines(self) -> None:
+        self.editor.setPlainText("c\nb\na")
+        self.editor.select_range(0, 4)
+        self.editor.transform_lines(sort_lines)
+        self.assertEqual(self.editor.text_content, "b\nc\na")
+
+
+class MarkdownPreviewTest(QtTestCase):
+    def test_loads_only_images_inside_the_document_directory(self) -> None:
+        image = self.write_file("photo.png")
+        self.assertEqual(local_image_path(QUrl("photo.png"), self.directory), image)
+        for address in (
+            "../photo.png",
+            "//server/share/photo.png",
+            r"\\server\share\photo.png",
+            "https://example.com/photo.png",
+            QUrl.fromLocalFile(str(image)).toString(),
+        ):
+            with self.subTest(address=address):
+                self.assertIsNone(local_image_path(QUrl(address), self.directory))
 
 
 if __name__ == "__main__":
